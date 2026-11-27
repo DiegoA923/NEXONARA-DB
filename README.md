@@ -80,9 +80,9 @@ data/           Archivos de la base de datos (ignorados por Git)
 
 - [x] 1. Esqueleto del proyecto y REPL base.
 - [x] 2. Gestión de almacenamiento, páginas con slots y BufferPool LRU.
-- [ ] 3. Tipos de datos y catálogo persistente (`CREATE TABLE`, `DROP TABLE`).
-- [ ] 4. Índice propio en árbol autobalanceado **AVL** ($O(\log n)$, rangos e *inorder*).
-- [ ] 5. Parser SQL propio (lexer, parser y AST).
-- [ ] 6. Operaciones CRUD (`INSERT`, `SELECT`, `UPDATE`, `DELETE`) y filtros `WHERE`.
-- [ ] 7. Atomicidad básica y recuperación de estado e índice tras reinicio.
-- [ ] 8. Datasets de prueba, suite completa de tests y guía de sustentación.
+- [x] 3. Tipos de datos y catálogo persistente (`CREATE TABLE`, `DROP TABLE`).
+- [x] 4. Índice propio en árbol autobalanceado **AVL** ($O(\log n)$, rangos e *inorder*).
+- [x] 5. Parser SQL propio (lexer, parser y AST).
+- [x] 6. Operaciones CRUD (`INSERT`, `SELECT`, `UPDATE`, `DELETE`) y filtros `WHERE`.
+- [x] 7. Atomicidad básica y recuperación de estado e índice tras reinicio.
+- [x] 8. Datasets de prueba, suite completa de tests y guía de sustentación.
