@@ -10,16 +10,28 @@ from nexonara.engine import Engine
 from nexonara.index.avl import AVLNode
 from nexonara.seed import load_dataset
 
+SQL_TEMPLATES: dict[str, str] = {
+    "CREATE TABLE (Ejemplo)": "CREATE TABLE demo (id INTEGER PRIMARY KEY, nombre TEXT, nota REAL, activo BOOLEAN);",
+    "INSERT INTO (Ejemplo)": "INSERT INTO demo VALUES (1, 'Ejemplo', 4.5, true);",
+    "SELECT Todo": "SELECT * FROM demo;",
+    "SELECT por Clave (AVL)": "SELECT * FROM demo WHERE id = 1;",
+    "SELECT por Rango (BETWEEN)": "SELECT * FROM demo WHERE id BETWEEN 1 AND 5;",
+    "UPDATE (Ejemplo)": "UPDATE demo SET nota = 5.0 WHERE id = 1;",
+    "DELETE (Ejemplo)": "DELETE FROM demo WHERE id = 1;",
+    "DROP TABLE (Ejemplo)": "DROP TABLE demo;",
+}
+
 
 class NexonaraGUI:
     def __init__(self, root: tk.Tk, data_dir: str = "data") -> None:
         self.root = root
         self.root.title("NEXONARA-DB — Motor Relacional & Visualizador AVL")
-        self.root.geometry("1120x680")
+        self.root.geometry("1140x690")
         self.root.minsize(920, 560)
 
         self.db = Engine(data_dir)
         self.selected_table = tk.StringVar()
+        self.selected_template = tk.StringVar(value="Plantillas SQL...")
 
         self._build_ui()
         self._refresh_tables()
@@ -46,15 +58,23 @@ class NexonaraGUI:
             side=tk.LEFT, padx=4
         )
 
-        # Panel de consulta SQL
+        # Panel de consulta SQL con menú desplegable de plantillas
         query_frame = ttk.LabelFrame(self.root, text="Consola SQL", padding=8)
         query_frame.pack(fill=tk.X, padx=8, pady=(0, 6))
 
+        self.template_combo = ttk.Combobox(
+            query_frame,
+            textvariable=self.selected_template,
+            values=list(SQL_TEMPLATES.keys()),
+            state="readonly",
+            width=25,
+        )
+        self.template_combo.pack(side=tk.LEFT, padx=(0, 8))
+        self.template_combo.bind("<<ComboboxSelected>>", self._on_template_select)
+
         self.sql_entry = tk.Entry(query_frame, font=("Consolas", 11))
         self.sql_entry.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 8))
-        self.sql_entry.insert(
-            0, "CREATE TABLE demo (id INTEGER PRIMARY KEY, nombre TEXT, nota REAL);"
-        )
+        self.sql_entry.insert(0, SQL_TEMPLATES["CREATE TABLE (Ejemplo)"])
         self.sql_entry.bind("<Return>", lambda _e: self._run_sql())
 
         ttk.Button(query_frame, text="Ejecutar SQL", command=self._run_sql).pack(side=tk.RIGHT)
@@ -92,6 +112,14 @@ class NexonaraGUI:
         self.canvas = tk.Canvas(right_frame, bg="#0d1117", highlightthickness=0)
         self.canvas.pack(fill=tk.BOTH, expand=True)
         self.canvas.bind("<Configure>", lambda _e: self._draw_avl())
+
+    def _on_template_select(self, _event: Any = None) -> None:
+        choice = self.selected_template.get()
+        sql = SQL_TEMPLATES.get(choice)
+        if sql:
+            self.sql_entry.delete(0, tk.END)
+            self.sql_entry.insert(0, sql)
+            self.sql_entry.focus_set()
 
     def _refresh_tables(self) -> None:
         tables = sorted(self.db.catalog.list_tables())
